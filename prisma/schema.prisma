@@ -1,0 +1,66 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model AdminUser {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  name      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Category {
+  id          String    @id
+  slug        String    @unique
+  name        String
+  description String?
+  image       String?
+  products    Product[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Product {
+  id             String   @id
+  name           String
+  description    String
+  categoryId     String
+  subcategory    String?
+  price          Float?   // Optional for now as original data didn't have it explicitly
+  image          String
+  images         String   // Stored as JSON string
+  features       String   // Stored as JSON string
+  specifications String?  // Stored as JSON string
+  dimensions     String?
+  status         String   @default("active") // active, draft, archived
+  
+  category       Category @relation(fields: [categoryId], references: [id])
+  
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model Career {
+  id               String   @id @default(cuid())
+  title            String
+  description      String
+  department       String
+  jobType          String
+  location         String
+  responsibilities String   // Stored as JSON string
+  requirements     String   // Stored as JSON string
+  benefits         String?  // Stored as JSON string
+  status           String   @default("active") // active, inactive
+  postedDate       DateTime @default(now())
+  
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
